@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIZI GUUGII — Creative AI & Digital Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 15% 10%, #2e1d59 0%, #16112b 45%, #0c091a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow: 0 20px 40px rgba(124, 58, 237, 0.28);
+    }
+    .hero-glow {
+      background: radial-gradient(circle, rgba(245,158,11,0.28) 0%, rgba(139,92,246,0.22) 45%, transparent 75%);
+    }
+    .neon-ring {
+      border: 3px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.35), inset 0 0 30px rgba(139, 92, 246, 0.45);
+    }
+    .upload-box {
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      background: rgba(15, 11, 35, 0.65);
+      transition: all 0.25s ease;
+    }
+    .upload-box:hover {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.08);
+    }
+    @keyframes floatCube {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+    .float-anim { animation: floatCube 5s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-black">
+
+  <!-- ТОХИРГОО: Энд өөрийн мэдээлэл болон Админ майл, нууц үгээ оруулна уу -->
+  <script>
+    const CONFIG = {
+      brandName: "PIZI GUUGII",
+      phone: "9911-XXXX", // Өөрийн утасны дугаараа бичнэ үү
+      khanBankAccount: "5000-XXXX-XX (Хаанбанк)", // Өөрийн Хаанбанк дансны дугаар
+      accountOwner: "PIZI GUUGII",
+      facebookUrl: "https://www.facebook.com/", // Өөрийн Facebook хаягийн линк
+      adminEmail: "admin@piziguugii.mn", // Админ самбар руу орох И-мэйл хаяг
+      adminPassword: "1234", // Админ самбар руу орох Нууц үг
+      youtubeVideoId: "h-Y97xErGL8"
+    };
+  </script>
+
+  <!-- ЗААВАЛ НЭВТРЭХ & ӨӨРИЙН ТУХАЙ БИЧИХ ЦОНХ (Хүн бүр эхлээд бөглөнө) -->
+  <div id="userLoginGate" class="fixed inset-0 z-[60] bg-[#0b0818]/95 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-md w-full p-7 sm:p-8 border border-amber-400/40 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-violet-600 to-amber-400 flex items-center justify-center font-extrabold text-black text-lg">
+          PG
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold" id="gateBrand">PIZI GUUGII</h2>
+          <p class="text-xs text-amber-300">Тавтай морилно уу! Эхлээд бүртгүүлнэ үү</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-white/75 mb-5 leading-relaxed">
+        Сайтын бүх үйлчилгээг ашиглахын тулд та өөрийн нэр, холбоо барих хаяг болон <strong>өөрийн тухай</strong> товч мэдээллийг заавал оруулна уу.
+      </p>
+
+      <form onsubmit="submitUserProfile(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-white/80 font-semibold mb-1">Таны нэр *</label>
+          <input id="regName" type="text" required placeholder="Жишээ нь: Бат-Эрдэнэ" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-white/80 font-semibold mb-1">И-мэйл эсвэл Утасны дугаар *</label>
+          <input id="regContact" type="text" required placeholder="example@gmail.com эсвэл 9911XXXX" class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-white/80 font-semibold mb-1">Өөрийн тухай бичих (Сонирхол, зорилго гэх мэт) *</label>
+          <textarea id="regBio" rows="3" required placeholder="Өөрийнхөө тухай товч бичнэ үү..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-extrabold text-sm hover:opacity-95 transition shadow-lg">
+          🚀 Сайт руу нэвтрэх
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Арын YouTube хөгжим тоглуулагч -->
+  <div class="fixed bottom-4 right-4 z-50 flex items-center gap-2 glass px-4 py-2.5 rounded-full">
+    <button id="musicToggleBtn" onclick="toggleMusic()" class="flex items-center gap-2 text-xs font-bold text-amber-300 hover:text-white">
+      <span id="musicIcon">🎵</span>
+      <span id="musicLabel">Дуу тоглуулах</span>
+    </button>
+    <div id="ytPlayerWrapper" class="w-0 h-0 overflow-hidden opacity-0 pointer-events-none">
+      <div id="yt-player"></div>
+    </div>
+  </div>
+
+  <!-- Дээд цэс (Navbar) -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-amber-400 flex items-center justify-center font-extrabold text-black text-lg shadow-lg">
+          PG
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight block leading-none" id="navBrand">PIZI GUUGII</span>
+          <span id="loggedUserBadge" class="text-[11px] text-amber-300 font-medium"></span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
+        <a href="#hero" class="hover:text-amber-300 transition">Нүүр</a>
+        <a href="#services" class="hover:text-amber-300 transition">Үйлчилгээнүүд (7)</a>
+        <button onclick="editMyProfile()" class="hover:text-amber-300 transition">Миний мэдээлэл</button>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a id="fbLink" href="#" target="_blank" class="px-3.5 py-2 rounded-full bg-blue-600/80 hover:bg-blue-500 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>📘</span> Facebook
+        </a>
+        <button onclick="openCartModal()" class="relative px-4 py-2 rounded-full bg-white text-black hover:bg-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+          <span>🛒 Сагс</span>
+          <span id="cartCount" class="px-1.5 py-0.5 rounded-full bg-violet-700 text-white text-[10px]">0</span>
+        </button>
+        <button onclick="openAdminModal()" class="px-3.5 py-2 rounded-full glass hover:border-amber-400 text-xs font-semibold text-amber-300 transition">
+          🔐 Админ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="relative pt-14 pb-20 px-4 sm:px-6 overflow-hidden">
+    <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass text-xs font-semibold tracking-wider text-amber-300 uppercase mb-6">
+          ✨ CREATIVE • AI STUDIO • DIGITAL
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold leading-[1.12] tracking-tight mb-6">
+          Төсөөллөө <br/>
+          <span class="bg-gradient-to-r from-amber-300 via-purple-300 to-indigo-300 bg-clip-text text-transparent">
+            Гайхамшигт Бүтээл
+          </span><br/>
+          Болгон Хувирга.
+        </h1>
+        <p class="text-white/75 text-base sm:text-lg max-w-xl mb-8 leading-relaxed">
+          Өөрийн зургаар монгол хэлтэй кино бүтээлгэх, AI зураг, анимаци, 4K брэнд лого, IQ болон мэргэжил тодорхойлох тест, про вэбсайт зохиох зааварчилгаа бүгд нэг дор.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 mb-8">
+          <a href="#services" class="px-6 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-amber-300 transition shadow-xl">
+            Үйлчилгээ үзэх →
+          </a>
+          <button onclick="toggleMusic()" class="px-6 py-3.5 rounded-full glass hover:border-amber-400 font-semibold text-sm flex items-center gap-2 transition">
+            <span>▶️</span> Арын дууг асаах
+          </button>
+        </div>
+
+        <!-- Утас, Данс, Facebook шууд харагдах хэсэг -->
+        <div class="glass rounded-2xl p-4 grid sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="text-white/50 block">📞 Холбоо барих дугаар:</span>
+            <strong class="text-amber-300 text-sm" id="displayPhone">9911-XXXX</strong>
+          </div>
+          <div>
+            <span class="text-white/50 block">🏦 Хаанбанк данс:</span>
+            <strong class="text-emerald-300 text-sm" id="displayAccount">5000-XXXX-XX</strong>
+          </div>
+          <div>
+            <span class="text-white/50 block">📘 Албан ёсны пэйж:</span>
+            <a id="displayFbText" href="#" target="_blank" class="text-blue-300 underline font-semibold">Facebook холбоос</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Ring & Floating Cubes Visual -->
+      <div class="relative flex items-center justify-center">
+        <div class="w-72 h-72 sm:w-96 sm:h-96 rounded-full neon-ring flex items-center justify-center relative bg-gradient-to-b from-purple-900/40 to-amber-500/10">
+          <div class="float-anim glass p-6 rounded-3xl text-center max-w-[230px]">
+            <div class="text-4xl mb-2">🎬✨</div>
+            <div class="font-extrabold text-lg">AI & Creative</div>
+            <p class="text-xs text-white/70 mt-1">Өөрийн зургаа оруулаад кино, анимаци, 4K лого бүтээлгээрэй</p>
+          </div>
+          <div class="float-anim absolute -top-4 -left-4 w-16 h-16 rounded-2xl glass flex items-center justify-center text-2xl" style="animation-delay: 1s;">🧊</div>
+          <div class="float-anim absolute -bottom-4 -right-4 w-20 h-20 rounded-2xl glass flex items-center justify-center text-3xl" style="animation-delay: 2s;">💎</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Хайлт ба Бүгдийг цэвэрлэх хэсэг (Search + Reset) -->
+    <div class="max-w-4xl mx-auto mt-14 relative z-10">
+      <div class="glass rounded-full p-2 flex flex-col sm:flex-row items-center gap-2">
+        <div class="flex items-center flex-1 w-full px-4">
+          <span class="text-white/60 mr-3">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="filterServices()"
+            placeholder="Үйлчилгээ хайх... (Жишээ нь: Кино, IQ, Лого, Сайт)"
+            class="w-full bg-transparent text-sm text-white placeholder-white/50 focus:outline-none py-2"
+          />
+        </div>
+        <button
+          onclick="clearAllData()"
+          class="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 hover:opacity-90 text-xs font-extrabold uppercase tracking-wider text-white transition shadow-lg"
+        >
+          🧹 Бүгдийг цэвэрлэх
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Үйлчилгээний Хэсэг -->
+  <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-300">МАНАЙ ҮЙЛЧИЛГЭЭНҮҮД</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mt-1">Танд Зорилсан 7 Тусгай Цэс</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-white/70 max-w-md">
+        Төлбөрөө төлсний дараа бүх үйлчилгээний зураг оруулах дөрвөлжин хэсэг болон тест, зааварчилгаа автоматаар идэвхжиж санах ойд хадгалагдана.
+      </p>
+    </div>
+
+    <div id="servicesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Ажлын талбар -->
+  <section id="workspaceModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-3xl w-full p-6 sm:p-8 relative my-8 border border-amber-400/30">
+      <button onclick="closeWorkspace()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500 flex items-center justify-center font-bold">✕</button>
+      <div id="workspaceContent"></div>
+    </div>
+  </section>
+
+  <!-- Сагс болон Хаанбанк Төлбөрийн Цонх -->
+  <section id="cartModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-xl w-full p-6 sm:p-8 relative my-8 border border-white/20">
+      <button onclick="closeCartModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500 flex items-center justify-center font-bold">✕</button>
+      <h3 class="text-2xl font-extrabold mb-1">🛒 Таны Сагс & Төлбөр</h3>
+      <p class="text-xs text-white/70 mb-5">Төлбөрөө Хаанбанк руу шилжүүлээд баталгаажуулснаар үйлчилгээ шууд идэвхжинэ.</p>
+
+      <div id="cartItemsList" class="space-y-3 max-h-56 overflow-y-auto mb-5"></div>
+
+      <div class="flex items-center justify-between py-3 border-t border-b border-white/15 mb-5">
+        <span class="text-sm text-white/80">Нийт төлөх дүн:</span>
+        <span id="cartTotalAmount" class="text-2xl font-extrabold text-amber-300">0₮</span>
+      </div>
+
+      <!-- Хаанбанкны Лого дээр дарахад жинхэнэ Хаанбанк нээгдэнэ -->
+      <div class="bg-emerald-950/60 border border-emerald-400/40 rounded-2xl p-4 mb-5">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <a href="https://e.khanbank.com/" target="_blank" rel="noopener noreferrer"
+             class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 transition shadow-lg cursor-pointer group">
+            <div class="w-9 h-9 rounded-lg bg-white text-emerald-800 font-black flex items-center justify-center text-lg">K</div>
+            <div>
+              <div class="font-extrabold text-sm text-white group-hover:underline">KHAN BANK (Дарж нээх)</div>
+              <div class="text-[11px] text-emerald-100">Албан ёсны интернет банк руу орох ↗</div>
+            </div>
+          </a>
+          <button onclick="copyAccount()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">
+            📋 Данс хуулах
+          </button>
+        </div>
+        <div class="text-xs space-y-1 text-white/90">
+          <div>Дансны дугаар: <strong class="text-amber-300" id="modalBankAcc">5000-XXXX-XX</strong></div>
+          <div>Хүлээн авагч: <strong id="modalBankOwner">PIZI GUUGII</strong></div>
+          <div>Гүйлгээний утга: <strong class="text-cyan-300">Нэр эсвэл утасны дугаараа бичнэ үү</strong></div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <input id="payerName" type="text" placeholder="Таны нэр эсвэл утасны дугаар..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm focus:outline-none focus:border-amber-400" />
+        <div>
+          <label class="block text-xs text-white/70 mb-1">Төлбөрийн баримтын зураг оруулах:</label>
+          <input id="receiptInput" type="file" accept="image/*" class="w-full text-xs text-white/80 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-amber-400 file:text-black file:font-bold" />
+        </div>
+        <button onclick="confirmPayment()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-extrabold text-sm hover:opacity-95 transition shadow-lg">
+          ✅ Төлбөр төлсөн — Үйлчилгээг идэвхжүүлэх
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Админ Самбар Цонх (И-МЭЙЛ + НУУЦ ҮГЭЭР НЭВТЭРНЭ) -->
+  <section id="adminModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-4xl w-full p-6 sm:p-8 relative my-8 border border-amber-400/40">
+      <button onclick="closeAdminModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500 flex items-center justify-center font-bold">✕</button>
+      <div id="adminBody"></div>
+    </div>
+  </section>
+
+  <!-- Хөл хэсэг -->
+  <footer class="border-t border-white/10 py-10 px-4 text-center text-xs text-white/60">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <div class="text-white font-bold text-sm" id="footerBrand">PIZI GUUGII Studio</div>
+      <div>Утас: <span id="footerPhone" class="text-amber-300"></span> | Хаанбанк: <span id="footerBank" class="text-emerald-300"></span></div>
+      <div>© 2026 Бүх эрх хуулиар хамгаалагдсан. Санах ойд автоматаар хадгалагдана.</div>
+    </div>
+  </footer>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    const SERVICES = [
+      { id: 1, title: "1. Өөрийн дүрээр кино хийх", desc: "Өөрийн зургаа оруулж монгол хэлээр ярьдаг, хөдөлгөөнт киноны гол дүрд орж бүтээлгэх.", price: 20000, icon: "🎬" },
+      { id: 2, title: "2. Зураг бүтээх (AI Art)", desc: "Янз бүрийн гоё, уран сэтгэмжит зургуудад өөрийнхөө зургийг оруулаад бүтээлгүүлэх.", price: 5000, icon: "🖼️" },
+      { id: 3, title: "3. IQ-аа тестлэх (Бүх насныханд)", desc: "Бүх насныханд зориулсан зурагтай логик асуултуудад хариулж өөрийн IQ оноог тодорхойлох.", price: 5000, icon: "🧠" },
+      { id: 4, title: "4. Өөрийн зурагт Animation бүтээх", desc: "Таны оруулсан зургийг амьд мэт хөдөлгөөнт 3D/Anime анимаци болгон хувиргана.", price: 10000, icon: "✨" },
+      { id: 5, title: "5. Мэргэжил тодорхойлох тест", desc: "Тусгай сэтгэл зүй, ур чадварын асуултанд хариулж танд хамгийн тохирох мэргэжлийг гаргана.", price: 7500, icon: "🎓" },
+      { id: 6, title: "6. Брэнд лого & 4K Mockup", desc: "Өөрийн брэнд нэр, лого бүтээж подволк, цамц, аяга дээр хэвлэгдсэн 4K зураг бүтээх.", price: 25000, icon: "👕" },
+      { id: 7, title: "7. Про сайт зохиох зааварчилгаа", desc: "Сайт хэрхэн зохиодог маш нарийн нууц аргачлал, кодын бүтэц — сураад шууд про сайт зохиогч болно.", price: 15000, icon: "💻" }
+    ];
+
+    // САНАХ ОЙ (LocalStorage)
+    let state = JSON.parse(localStorage.getItem("pizi_guugii_state_v2")) || {
+      currentUser: null,
+      users: [],
+      cart: [],
+      unlockedIds: [],
+      uploadedPhotos: {},
+      orders: []
+    };
+
+    function saveState() {
+      localStorage.setItem("pizi_guugii_state_v2", JSON.stringify(state));
+      updateCartBadge();
+    }
+
+    // Тохиргооны мэдээллийг оноох
+    document.getElementById("navBrand").textContent = CONFIG.brandName;
+    document.getElementById("gateBrand").textContent = CONFIG.brandName;
+    document.getElementById("footerBrand").textContent = CONFIG.brandName + " Studio";
+    document.getElementById("displayPhone").textContent = CONFIG.phone;
+    document.getElementById("footerPhone").textContent = CONFIG.phone;
+    document.getElementById("displayAccount").textContent = CONFIG.khanBankAccount;
+    document.getElementById("footerBank").textContent = CONFIG.khanBankAccount;
+    document.getElementById("modalBankAcc").textContent = CONFIG.khanBankAccount;
+    document.getElementById("modalBankOwner").textContent = CONFIG.accountOwner;
+    document.getElementById("fbLink").href = CONFIG.facebookUrl;
+    document.getElementById("displayFbText").href = CONFIG.facebookUrl;
+
+    // ХЭРЭГЛЭГЧ ЗААВАЛ НЭВТРЭХ & ӨӨРИЙН ТУХАЙ БИЧИХ ШАЛГАЛТ
+    function checkUserGate() {
+      if (state.currentUser && state.currentUser.name && state.currentUser.bio) {
+        document.getElementById("userLoginGate").classList.add("hidden");
+        document.getElementById("loggedUserBadge").textContent = `👤 ${state.currentUser.name}`;
+        document.getElementById("payerName").value = `${state.currentUser.name} (${state.currentUser.contact})`;
+      } else {
+        document.getElementById("userLoginGate").classList.remove("hidden");
+      }
+    }
+
+    function submitUserProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const contact = document.getElementById("regContact").value.trim();
+      const bio = document.getElementById("regBio").value.trim();
+      if (!name || !contact || !bio) return;
+
+      const userObj = {
+        id: "USR-" + Date.now().toString().slice(-5),
+        name,
+        contact,
+        bio,
+        joinedAt: new Date().toLocaleString("mn-MN")
+      };
+
+      state.currentUser = userObj;
+      // Хэрэглэгчдийн бүртгэлд нэмэх эсвэл шинэчлэх
+      const existingIdx = state.users.findIndex(u => u.contact === contact);
+      if (existingIdx >= 0) {
+        state.users[existingIdx] = userObj;
+      } else {
+        state.users.unshift(userObj);
+      }
+
+      saveState();
+      checkUserGate();
+    }
+
+    function editMyProfile() {
+      if (state.currentUser) {
+        document.getElementById("regName").value = state.currentUser.name;
+        document.getElementById("regContact").value = state.currentUser.contact;
+        document.getElementById("regBio").value = state.currentUser.bio;
+      }
+      document.getElementById("userLoginGate").classList.remove("hidden");
+    }
+
+    // YOUTUBE ДУУ ТОГЛУУЛАГЧ
+    let player;
+    let isPlaying = false;
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: CONFIG.youtubeVideoId,
+        playerVars: { autoplay: 1, loop: 1, playlist: CONFIG.youtubeVideoId },
+        events: { onReady: (e) => e.target.setVolume(70) }
+      });
+    }
+
+    function toggleMusic() {
+      if (!player || !player.playVideo) return;
+      if (isPlaying) {
+        player.pauseVideo();
+        isPlaying = false;
+        document.getElementById("musicIcon").textContent = "🎵";
+        document.getElementById("musicLabel").textContent = "Дуу тоглуулах";
+      } else {
+        player.playVideo();
+        isPlaying = true;
+        document.getElementById("musicIcon").textContent = "⏸️";
+        document.getElementById("musicLabel").textContent = "Дуу тоглож байна...";
+      }
+    }
+
+    document.body.addEventListener("click", () => {
+      if (player && player.playVideo && !isPlaying) {
+        player.playVideo();
+        isPlaying = true;
+        document.getElementById("musicIcon").textContent = "⏸️";
+        document.getElementById("musicLabel").textContent = "Дуу тоглож байна...";
+      }
+    }, { once: true });
+
+    // 7 ҮЙЛЧИЛГЭЭГ ДЭЛГЭЦЭД ЗУРАХ
+    function renderServices(list = SERVICES) {
+      const grid = document.getElementById("servicesGrid");
+      grid.innerHTML = "";
+
+      list.forEach(srv => {
+        const isUnlocked = state.unlockedIds.includes(srv.id);
+        const savedImg = state.uploadedPhotos[srv.id];
+
+        const card = document.createElement("div");
+        card.className = "glass-card rounded-3xl p-6 flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500/30 to-amber-400/30 border border-white/15 flex items-center justify-center text-2xl">
+                ${srv.icon}
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40'}">
+                ${isUnlocked ? '✅ Идэвхжсэн' : srv.price.toLocaleString() + '₮'}
+              </span>
+            </div>
+
+            <h3 class="text-lg font-extrabold mb-2">${srv.title}</h3>
+            <p class="text-xs text-white/70 leading-relaxed mb-5">${srv.desc}</p>
+
+            <!-- Бүтээлгүүлэх зүйл бүрийн доор заавал байх ӨӨРИЙН ЗУРАГ ОРУУЛАХ дөрвөлжин хэсэг -->
+            <div class="mb-5">
+              <div class="text-[11px] font-semibold text-white/70 mb-1.5">📷 Өөрийн зураг оруулах хэсэг:</div>
+              <div
+                onclick="handlePhotoBoxClick(${srv.id})"
+                class="upload-box rounded-2xl h-32 flex flex-col items-center justify-center cursor-pointer overflow-hidden relative p-2 text-center"
+              >
+                ${savedImg
+                  ? `<img src="${savedImg}" class="w-full h-full object-cover rounded-xl" />
+                     <span class="absolute bottom-2 right-2 bg-black/75 text-[10px] px-2 py-0.5 rounded-full text-amber-300">Зураг солих</span>`
+                  : `<span class="text-2xl mb-1">${isUnlocked ? '📤' : '🔒'}</span>
+                     <span class="text-xs font-semibold text-white/80">${isUnlocked ? 'Энд дарж зургаа оруулна уу' : 'Өөрийн зураг оруулах (Төлбөр шаардлагатай)'}</span>`
+                }
+              </div>
+              <input type="file" id="fileInput_${srv.id}" accept="image/*" class="hidden" onchange="onPhotoSelected(event, ${srv.id})" />
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            ${isUnlocked
+              ? `<button onclick="openWorkspace(${srv.id})" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-extrabold text-xs hover:opacity-95 transition">
+                  🚀 Нээх & Бүтээх
+                 </button>`
+              : `<button onclick="addToCartAndOpen(${srv.id})" class="w-full py-3 rounded-xl bg-white text-black hover:bg-amber-300 font-extrabold text-xs transition">
+                  ${srv.id === 7 ? '📘 Зааварчилгаа авах (' + srv.price.toLocaleString() + '₮)' : '🛒 Сагсанд нэмэх (' + srv.price.toLocaleString() + '₮)'}
+                 </button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handlePhotoBoxClick(serviceId) {
+      if (!state.unlockedIds.includes(serviceId)) {
+        alert("⚠️ Зураг оруулахын тулд эхлээд төлбөрөө төлнө үү. Сагс руу шилжүүлж байна.");
+        addToCartAndOpen(serviceId);
+        return;
+      }
+      document.getElementById(`fileInput_${serviceId}`).click();
+    }
+
+    function onPhotoSelected(event, serviceId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.uploadedPhotos[serviceId] = e.target.result;
+        saveState();
+        renderServices();
+        openWorkspace(serviceId);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // САГС БА ТӨЛБӨР
+    function addToCartAndOpen(serviceId) {
+      const srv = SERVICES.find(s => s.id === serviceId);
+      if (!state.cart.some(item => item.id === serviceId)) {
+        state.cart.push(srv);
+        saveState();
+      }
+      openCartModal();
+    }
+
+    function updateCartBadge() {
+      document.getElementById("cartCount").textContent = state.cart.length;
+    }
+
+    function openCartModal() {
+      const list = document.getElementById("cartItemsList");
+      list.innerHTML = "";
+      let total = 0;
+
+      if (state.cart.length === 0) {
+        list.innerHTML = `<div class="text-center text-xs text-white/50 py-6">Сагс хоосон байна.</div>`;
+      } else {
+        state.cart.forEach(item => {
+          total += item.price;
+          list.innerHTML += `
+            <div class="flex items-center justify-between bg-white/5 px-4 py-2.5 rounded-xl text-xs">
+              <span>${item.icon} ${item.title}</span>
+              <div class="flex items-center gap-3">
+                <strong class="text-amber-300">${item.price.toLocaleString()}₮</strong>
+                <button onclick="removeFromCart(${item.id})" class="text-rose-400 hover:text-rose-300 font-bold">✕</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById("cartTotalAmount").textContent = total.toLocaleString() + "₮";
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
+
+    function removeFromCart(id) {
+      state.cart = state.cart.filter(i => i.id !== id);
+      saveState();
+      openCartModal();
+    }
+
+    function closeCartModal() {
+      document.getElementById("cartModal").classList.add("hidden");
+    }
+
+    function copyAccount() {
+      navigator.clipboard.writeText(CONFIG.khanBankAccount);
+      alert("Хаанбанкны данс хуулагдлаа: " + CONFIG.khanBankAccount);
+    }
+
+    function confirmPayment() {
+      if (state.cart.length === 0) {
+        alert("Таны сагс хоосон байна!");
+        return;
+      }
+      const payer = document.getElementById("payerName").value.trim() || (state.currentUser ? state.currentUser.name : "Хэрэглэгч");
+      const receiptFile = document.getElementById("receiptInput").files[0];
+
+      const finalizeOrder = (receiptDataUrl) => {
+        const orderRecord = {
+          id: "ORD-" + Date.now().toString().slice(-5),
+          payer,
+          userBio: state.currentUser ? state.currentUser.bio : "",
+          items: state.cart.map(i => i.title),
+          total: state.cart.reduce((sum, i) => sum + i.price, 0),
+          date: new Date().toLocaleString("mn-MN"),
+          receipt: receiptDataUrl || null
+        };
+
+        state.cart.forEach(item => {
+          if (!state.unlockedIds.includes(item.id)) {
+            state.unlockedIds.push(item.id);
+          }
+        });
+
+        state.orders.unshift(orderRecord);
+        state.cart = [];
+        saveState();
+        renderServices();
+        closeCartModal();
+        alert("🎉 Төлбөр амжилттай! Таны үйлчилгээ болон зураг оруулах хэсэг идэвхжлээ.");
+      };
+
+      if (receiptFile) {
+        const reader = new FileReader();
+        reader.onload = (e) => finalizeOrder(e.target.result);
+        reader.readAsDataURL(receiptFile);
+      } else {
+        finalizeOrder(null);
+      }
+    }
+
+    // ХАЙЛТ БА НЭГ ТОВЧООР ЦЭВЭРЛЭХ
+    function filterServices() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = SERVICES.filter(s =>
+        s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q)
+      );
+      renderServices(filtered);
+    }
+
+    function clearAllData() {
+      if (confirm("Хайлт болон санах ойд хадгалагдсан бүх мэдээллийг цэвэрлэх үү?")) {
+        document.getElementById("searchInput").value = "";
+        localStorage.removeItem("pizi_guugii_state_v2");
+        state = { currentUser: null, users: [], cart: [], unlockedIds: [], uploadedPhotos: {}, orders: [] };
+        saveState();
+        renderServices(SERVICES);
+        checkUserGate();
+      }
+    }
+
+    // 7 ҮЙЛЧИЛГЭЭНИЙ АЖЛЫН ТАЛБАР
+    function openWorkspace(id) {
+      const userImg = state.uploadedPhotos[id];
+      const box = document.getElementById("workspaceContent");
+
+      if (id === 1) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-2">🎬 Өөрийн дүрээр Монгол хэлтэй кино бүтээх</h3>
+          <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/50 bg-black aspect-video flex items-center justify-center">
+            ${userImg ? `<img src="${userImg}" class="w-44 h-44 object-cover rounded-full border-4 border-amber-400 shadow-2xl animate-pulse z-10" />` : `<div class="text-amber-300 text-sm">Эхлээд зургаа оруулна уу</div>`}
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-purple-950/50 to-transparent"></div>
+            <div class="absolute bottom-4 inset-x-4 text-center z-20">
+              <span class="px-3 py-1 rounded bg-black/80 text-amber-300 text-sm font-bold">
+                🎙️ Монгол орчуулга: "Энэ бол миний түүх... Би хэзээ ч бууж өгөхгүй!"
+              </span>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-between items-center">
+            <button onclick="document.getElementById('fileInput_1').click()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">📷 Зураг солих</button>
+            <button onclick="speakMongolian('Сайн байна уу? Би өөрийн дүрээр монгол кинонд тоглож байна!')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-black text-xs font-extrabold">🔊 Дуу хоолой сонсох</button>
+          </div>
+        `;
+      } else if (id === 2) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-2">🖼️ AI Уран Сэтгэмжит Зураг Бүтээх</h3>
+          <div class="grid sm:grid-cols-2 gap-4 mt-4">
+            <div class="rounded-2xl overflow-hidden border border-white/20 p-2 bg-gradient-to-tr from-fuchsia-600/40 to-amber-500/40">
+              ${userImg ? `<img src="${userImg}" class="w-full h-56 object-cover rounded-xl contrast-125 saturate-150" />` : `<div class="h-56 flex items-center justify-center text-xs">Зураг оруулна уу</div>`}
+              <div class="text-center text-xs font-bold mt-2 text-amber-300">✨ Cyberpunk Neon</div>
+            </div>
+            <div class="rounded-2xl overflow-hidden border border-white/20 p-2 bg-gradient-to-tr from-cyan-600/40 to-indigo-600/40">
+              ${userImg ? `<img src="${userImg}" class="w-full h-56 object-cover rounded-xl brightness-110 hue-rotate-30" />` : `<div class="h-56 flex items-center justify-center text-xs">Зураг оруулна уу</div>`}
+              <div class="text-center text-xs font-bold mt-2 text-cyan-300">🌌 3D Fantasy</div>
+            </div>
+          </div>
+        `;
+      } else if (id === 3) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-1">🧠 Бүх Насныханд Зориулсан Зурагт IQ Тест</h3>
+          <div class="space-y-4 text-xs mt-3">
+            <div class="bg-white/5 p-4 rounded-2xl">
+              <div class="font-bold mb-2">1. Дараагийн дүрс аль нь вэ? (🔺 ➔ 🟥 ➔ ⬟ ➔ ?)</div>
+              <svg width="240" height="45" class="mb-2">
+                <polygon points="20,40 5,10 35,10" fill="#fbbf24"/>
+                <rect x="60" y="10" width="30" height="30" fill="#a855f7"/>
+                <polygon points="130,8 148,20 142,40 118,40 112,20" fill="#38bdf8"/>
+                <text x="175" y="33" fill="white" font-size="24" font-weight="bold">?</text>
+              </svg>
+              <select id="iq1" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/20">
+                <option value="0">Сонгох...</option>
+                <option value="1">Зургаан өнцөгт (6 талт дүрс)</option>
+                <option value="0">Гурвалжин (3 талт дүрс)</option>
+              </select>
+            </div>
+            <div class="bg-white/5 p-4 rounded-2xl">
+              <div class="font-bold mb-2">2. Тоон зүй тогтлыг ол: 2, 6, 12, 20, 30, [ ? ]</div>
+              <select id="iq2" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/20">
+                <option value="0">Сонгох...</option>
+                <option value="0">36</option>
+                <option value="1">42</option>
+                <option value="0">40</option>
+              </select>
+            </div>
+            <div class="bg-white/5 p-4 rounded-2xl">
+              <div class="font-bold mb-2">3. 5 машин 5 минутанд 5 бүтээгдэхүүн хийдэг бол 100 машин 100 бүтээгдэхүүнийг хэдэн минутанд хийх вэ?</div>
+              <select id="iq3" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/20">
+                <option value="0">Сонгох...</option>
+                <option value="0">100 минут</option>
+                <option value="1">5 минут</option>
+                <option value="0">20 минут</option>
+              </select>
+            </div>
+            <button onclick="calcIQ()" class="w-full py-3 rounded-xl bg-amber-400 text-black font-extrabold">📊 IQ Оноогоо Дүгнүүлэх</button>
+            <div id="iqResult" class="font-bold text-center text-sm text-emerald-300"></div>
+          </div>
+        `;
+      } else if (id === 4) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-2">✨ Өөрийн Зурагт 3D Animation Бүтээх</h3>
+          <div class="flex flex-col items-center justify-center py-6 bg-black/50 rounded-2xl border border-purple-400/40">
+            ${userImg
+              ? `<img src="${userImg}" class="w-48 h-48 object-cover rounded-3xl shadow-[0_0_40px_rgba(251,191,36,0.7)] animate-bounce" />`
+              : `<div class="text-xs text-white/70">Эхлээд өөрийн зургаа оруулна уу</div>`}
+            <p class="text-xs text-amber-300 mt-4 font-semibold">Анимаци хөдөлгөөнд орлоо!</p>
+          </div>
+        `;
+      } else if (id === 5) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-2">🎓 Мэргэжил Тодорхойлох Тест</h3>
+          <div class="space-y-3 text-xs mt-3">
+            <div>
+              <label class="block mb-1 font-bold">1. Та чөлөөт цагаараа юу хийх дуртай вэ?</label>
+              <select id="car1" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/20">
+                <option value="tech">Компьютер, код, шинэ технологи судлах</option>
+                <option value="art">Зураг зурах, видео эдит хийх, дизайн зохиох</option>
+                <option value="biz">Хүмүүстэй харилцах, бизнес төлөвлөх, удирдах</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 font-bold">2. Танд аль орчин илүү таалагддаг вэ?</label>
+              <select id="car2" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/20">
+                <option value="tech">Асуудал шийдэж, систем бүтээх</option>
+                <option value="art">Чөлөөтэй сэтгэж, уран бүтээл туурвих</option>
+                <option value="biz">Баг хамт олон удирдаж, ашиг орлого өсгөх</option>
+              </select>
+            </div>
+            <button onclick="calcCareer()" class="w-full py-3 rounded-xl bg-emerald-400 text-black font-extrabold">🎯 Тохирох Мэргэжлийг Тодорхойлох</button>
+            <div id="careerResult" class="p-3 rounded-xl bg-white/10 text-amber-300 font-bold text-center hidden"></div>
+          </div>
+        `;
+      } else if (id === 6) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold mb-2">👕 Өөрийн Брэнд Нэр & 4K Mockup Бүтээх</h3>
+          <div class="flex gap-2 mb-4">
+            <input id="brandInputName" type="text" placeholder="Брэнд нэрээ бичнэ үү..." class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs" />
+            <button onclick="renderBrandMockup()" class="px-4 py-2 rounded-xl bg-amber-400 text-black font-extrabold text-xs">4K Үүсгэх</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="bg-slate-900 rounded-2xl p-5 text-center border border-white/15">
+              <div class="text-xs text-white/50 mb-2">4K Подволк дээрх хэвлэл</div>
+              <div class="w-36 h-40 mx-auto bg-white text-black rounded-2xl flex flex-col items-center justify-center p-2 shadow-xl">
+                ${userImg ? `<img src="${userImg}" class="w-16 h-16 rounded-full object-cover mb-1" />` : '👑'}
+                <div id="mockShirtText" class="font-black text-sm tracking-wider uppercase">YOUR BRAND</div>
+              </div>
+            </div>
+            <div class="bg-slate-900 rounded-2xl p-5 text-center border border-white/15">
+              <div class="text-xs text-white/50 mb-2">4K Аяга дээрх хэвлэл</div>
+              <div class="w-36 h-40 mx-auto bg-gradient-to-b from-amber-300 to-amber-500 text-black rounded-2xl flex flex-col items-center justify-center p-2 shadow-xl">
+                ${userImg ? `<img src="${userImg}" class="w-16 h-16 rounded-full object-cover mb-1 border-2 border-black" />` : '☕'}
+                <div id="mockMugText" class="font-black text-xs uppercase">YOUR BRAND</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (id === 7) {
+        box.innerHTML = `
+          <h3 class="text-2xl font-extrabold text-amber-300 mb-2">💻 Про Вэбсайт Зохиох Бүрэн Зааварчилгаа</h3>
+          <div class="space-y-3 text-xs leading-relaxed max-h-[60vh] overflow-y-auto pr-2">
+            <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+              <strong class="text-amber-300 block mb-1">Алхам 1: Бүтэц ба Араг яс (HTML5 Semantic)</strong>
+              <code>&lt;header&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code> шошгоор зөв хуваарилж гар утас болон компьютерт бүрэн зохицох (Responsive) суурийг тавина.
+            </div>
+            <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+              <strong class="text-purple-300 block mb-1">Алхам 2: Дээд зэрэглэлийн Дизайн (Tailwind CSS & Glassmorphism)</strong>
+              <code>backdrop-filter: blur(18px)</code> болон неон градиент өнгөөр орчин үеийн шилэн дизайн бүтээнэ.
+            </div>
+            <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+              <strong class="text-emerald-300 block mb-1">Алхам 3: Ухаалаг Ажиллагаа ба Санах Ой (JavaScript + LocalStorage)</strong>
+              Хэрэглэгчийн нэвтрэлт, сагс, төлбөр болон зургийг <code>localStorage</code> дээр хадгалж удирдана.
+            </div>
+            <div class="bg-white/5 p-3.5 rounded-xl border border-white/10">
+              <strong class="text-rose-300 block mb-1">Алхам 4: GitHub Pages дээр Үнэгүй Байршуулах</strong>
+              Кодоо <code>index.html</code> нэрээр хадгалаад GitHub репозитори руу оруулж <em>Settings → Pages</em> хэсгийг идэвхжүүлэхэд сайт шууд онлайн болно.
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("workspaceModal").classList.remove("hidden");
+    }
+
+    function closeWorkspace() {
+      document.getElementById("workspaceModal").classList.add("hidden");
+    }
+
+    function speakMongolian(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+      } else {
+        alert(text);
+      }
+    }
+
+    function calcIQ() {
+      const score = Number(document.getElementById("iq1").value) +
+                    Number(document.getElementById("iq2").value) +
+                    Number(document.getElementById("iq3").value);
+      const iq = 95 + score * 15;
+      document.getElementById("iqResult").textContent = `Таны тооцоолсон IQ оноо: ${iq} (${score}/3 зөв хариулсан)!`;
+    }
+
+    function calcCareer() {
+      const c1 = document.getElementById("car1").value;
+      const c2 = document.getElementById("car2").value;
+      const res = document.getElementById("careerResult");
+      res.classList.remove("hidden");
+      if (c1 === "tech" || c2 === "tech") {
+        res.textContent = "💻 Танд хамгийн тохирох мэргэжил: Программист, AI Инженер, Вэб Хөгжүүлэгч!";
+      } else if (c1 === "art" || c2 === "art") {
+        res.textContent = "🎨 Танд хамгийн тохирох мэргэжил: Видео Эдитор, UI/UX Дизайнер, Кино Найруулагч!";
+      } else {
+        res.textContent = "📈 Танд хамгийн тохирох мэргэжил: Бизнес Менежер, Маркетингийн Захирал, Энтрепренер!";
+      }
+    }
+
+    function renderBrandMockup() {
+      const name = document.getElementById("brandInputName").value.trim() || "PIZI BRAND";
+      document.getElementById("mockShirtText").textContent = name;
+      document.getElementById("mockMugText").textContent = name;
+    }
+
+    // АДМИН САМБАР (И-МЭЙЛ + НУУЦ ҮГ)
+    function openAdminModal() {
+      const body = document.getElementById("adminBody");
+      body.innerHTML = `
+        <h3 class="text-2xl font-extrabold mb-3">🔐 Админ Самбар</h3>
+        <div id="adminLoginBox" class="space-y-3 max-w-sm">
+          <p class="text-xs text-white/70">Админ и-мэйл болон нууц үгээ оруулна уу:</p>
+          <input id="adminEmailInput" type="email" placeholder="Админ И-мэйл..." class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm" />
+          <input id="adminPassInput" type="password" placeholder="Нууц үг..." class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-sm" />
+          <button onclick="verifyAdmin()" class="w-full py-2.5 rounded-xl bg-amber-400 text-black font-extrabold text-xs">Админ нэвтрэх</button>
+        </div>
+        <div id="adminDashboard" class="hidden space-y-6"></div>
+      `;
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function verifyAdmin() {
+      const email = document.getElementById("adminEmailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPassInput").value;
+      if (email !== CONFIG.adminEmail.toLowerCase() || pass !== CONFIG.adminPassword) {
+        alert("❌ Админ и-мэйл эсвэл нууц үг буруу байна!");
+        return;
+      }
+      document.getElementById("adminLoginBox").classList.add("hidden");
+      const dash = document.getElementById("adminDashboard");
+      dash.classList.remove("hidden");
+
+      // Бүртгүүлсэн хэрэглэгчид ба тэдний "Өөрийн тухай" бичсэн мэдээлэл
+      let usersHtml = state.users.length === 0
+        ? `<div class="text-xs text-white/50">Одоогоор бүртгүүлсэн хэрэглэгч алга.</div>`
+        : state.users.map(u => `
+            <div class="bg-white/5 p-3.5 rounded-2xl border border-white/10 text-xs">
+              <div class="flex justify-between font-bold text-cyan-300">
+                <span>👤 ${u.name} (${u.contact})</span>
+                <span class="text-white/50 font-normal">${u.joinedAt}</span>
+              </div>
+              <p class="text-white/85 mt-1.5 bg-black/30 p-2 rounded-lg">📝 Өөрийн тухай: ${u.bio}</p>
+            </div>
+          `).join("");
+
+      // Захиалгууд
+      let ordersHtml = state.orders.length === 0
+        ? `<div class="text-xs text-white/50">Одоогоор ирсэн захиалга алга.</div>`
+        : state.orders.map(o => `
+            <div class="bg-white/5 p-4 rounded-2xl border border-white/10 text-xs flex flex-col sm:flex-row justify-between gap-3">
+              <div>
+                <div class="font-bold text-amber-300">${o.id} — ${o.payer}</div>
+                <div class="text-white/70 mt-1">Үйлчилгээ: ${o.items.join(", ")}</div>
+                <div class="text-emerald-300 font-bold mt-1">Дүн: ${o.total.toLocaleString()}₮ | ${o.date}</div>
+              </div>
+              ${o.receipt ? `<img src="${o.receipt}" class="w-20 h-20 object-cover rounded-xl border border-white/20" />` : ''}
+            </div>
+          `).join("");
+
+      dash.innerHTML = `
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div class="text-xs space-x-4">
+            <span class="font-bold text-cyan-300">Нийт хэрэглэгч: ${state.users.length}</span>
+            <span class="font-bold text-emerald-300">Нийт захиалга: ${state.orders.length}</span>
+          </div>
+          <button onclick="clearAllData(); closeAdminModal();" class="px-3 py-1.5 rounded-lg bg-rose-600 text-xs font-bold">Бүх өгөгдөл цэвэрлэх</button>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm text-cyan-300 mb-2">👥 Нэвтэрсэн хэрэглэгчид & Өөрийн тухай бичвэрүүд</h4>
+          <div class="space-y-2.5 max-h-48 overflow-y-auto">${usersHtml}</div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-sm text-amber-300 mb-2">💳 Ирсэн төлбөр ба Захиалгууд</h4>
+          <div class="space-y-2.5 max-h-48 overflow-y-auto">${ordersHtml}</div>
+        </div>
+      `;
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    // Эхлүүлэх
+    checkUserGate();
+    updateCartBadge();
+    renderServices();
+  </script>
+</body>
+</html>
